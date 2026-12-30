@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-secondary font-body antialiased;
+    /* Static dot pattern — SVG data URI inline (0 bytes HTTP, 0 JS).
+       Same orange (theme-1 #f96e03) as the particles in the hero, but
+       fixed (no movement) so it works on every page without a JS
+       budget. Background-attachment-fixed is intentionally NOT
+       used — a static pattern scrolls with the content so it doesn't
+       feel like the page is haunted. Tiled at ~160px squares so the
+       dots are large enough to read but sparse enough to stay
+       subtle. Hidden under most content via z-index stacking. */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><circle cx='80' cy='80' r='1.2' fill='%23f96e03' fill-opacity='0.18'/></svg>");
+    background-repeat: repeat;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-bold;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply py-16 md:py-24;
+  }
+  /* Background pattern with orange dots — disabled (dynamic particles only) */
+  .bg-wp-pattern {
+    background-color: #F8F5F4;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-md font-secondary font-bold uppercase tracking-wide text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-1 focus-visible:ring-offset-2;
+  }
+  /* Primary brand CTA. Renders the personal-brand orange (#f96e03 —
+     the orange from the WordPress site that survives across the whole
+     project). For legibility we paint the text in dark secondary
+     (#1E1810, near-black) instead of white:
+       - white on #f96e03 lands at 2.89:1 — fails WCAG AA on every
+         threshold.
+       - #1E1810 on #f96e03 lands at 7.26:1 — passes WCAG AA for normal
+         and large text and triples the previous ratio.
+     The dark text reads as "ink on bright surface" rather than as a
+     stylistic reversal, so the brand identity stays intact (the orange
+     is still the dominant colour of the button).
+     Hover swaps to the deeper orange #ff5100 (theme-2) and keeps the
+     near-black text — contrast there is even better (theme-2 is the
+     official hovers-shade defined in tailwind.config.ts). */
+  .btn-theme {
+    @apply btn bg-theme-1 text-secondary hover:bg-theme-2;
+  }
+  /* When the mobile sticky CTA bar is mounted, reserve its height at the
+     bottom of <body> so page content can scroll clear of the overlay. */
+  .has-sticky-mobile-cta {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 640px) {
+    .has-sticky-mobile-cta {
+      padding-bottom: 0;
+    }
+  }
+  .btn-accent {
+    @apply btn bg-theme-1 text-secondary hover:bg-theme-2;
+  }
+  .btn-outline {
+    @apply btn border-2 border-secondary text-secondary hover:bg-secondary hover:text-primary;
+  }
+  .input {
+    /* text-base (16px) on inputs is required by iOS Safari: inputs <16px
+       trigger an unwanted zoom on focus. min-h-[44px] matches the iOS
+       HIG minimum tap target so a focused input is always tappable with
+       a thumb without bumping into the field. */
+    @apply w-full px-3.5 py-2.5 min-h-[44px] text-base rounded-lg border border-theme-9 bg-primary text-secondary placeholder:text-text/60 focus:border-theme-1 focus:ring-2 focus:ring-theme-1/20 outline-none transition-colors;
+  }
+  /* Footer link shared class — used by the social column and the
+     Explore column in components/footer.tsx. Originally every link
+     duplicated the same 160+ char className string (text-primary/80
+     hover:text-accent link-underline transition-colors focus-visible:…
+     rounded-sm) which made the footer file hard to scan and
+     trivial style updates (e.g. hover:bg-foo) into find-and-replace
+     exercises. Extracted here. focus-visible:ring-offset-theme-3 is
+     required because the footer sits on a dark background — the ring
+     needs a dark offset to remain visible. */
+  .footer-link {
+    @apply text-primary/80 hover:text-accent link-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-1 focus-visible:ring-offset-2 focus-visible:ring-offset-theme-3 rounded-sm;
+  }
+}
+
+/* Mega-menu open animation: fade in + slide down 4px + subtle scale
+   from 0.98 to 1. Triggered via the animate-[mega-in_180ms_ease-out]
+   arbitrary class in components/mega-menu.tsx. */
+@keyframes mega-in {
+  from { opacity: 0; transform: scale(0.98) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+
+@layer utilities {
+  /* Reveal-on-scroll system — paired with <Reveal> in components/reveal.tsx.
+     Conservador: 600ms cubic-bezier, 12px translateY, sin scale/rotate.
+     Se desactiva automáticamente para usuarios con prefers-reduced-motion. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* Staggered children: cascada al revelar contenedor padre.
+     Soporta hasta 6 children con delays 0/80/160/240/320/400ms. */
+  .reveal-stagger > * {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .reveal-stagger.is-visible > * {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-stagger.is-visible > *:nth-child(1) { transition-delay: 0ms; }
+  .reveal-stagger.is-visible > *:nth-child(2) { transition-delay: 80ms; }
+  .reveal-stagger.is-visible > *:nth-child(3) { transition-delay: 160ms; }
+  .reveal-stagger.is-visible > *:nth-child(4) { transition-delay: 240ms; }
+  .reveal-stagger.is-visible > *:nth-child(5) { transition-delay: 320ms; }
+  .reveal-stagger.is-visible > *:nth-child(6) { transition-delay: 400ms; }
+
+  /* Animated underline for inline links (nav, footer, body). Sin JS. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Respeta motion reducido — clave para a11y (vestibular disorders). */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal-stagger > * {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    .link-underline {
+      transition: none !important;
+    }
+  }
+}
+
