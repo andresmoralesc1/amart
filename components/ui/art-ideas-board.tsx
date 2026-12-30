@@ -801,56 +801,14 @@ export default function ArtIdeasBoard({
                 </button>
               )}
 
-              {/* Inspiration chips */}
-              {!text && (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {INSPIRATION_CHIPS.map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => setText(chip)}
-                      className="rounded-full bg-[#FFF8EC] border border-stone-200 px-2.5 py-0.5 font-mono text-[10px] text-[#575250] hover:border-[#f96e03] hover:text-[#1E1810] transition-colors"
-                    >
-                      + {chip}
-                    </button>
-                  ))}
-                </div>
-              )}
-
               <textarea
                 name="text"
                 value={text}
                 onChange={(e) => setText(e.target.value.slice(0, MAX_TEXT))}
                 placeholder="Cuéntame la idea, el concepto o la pose que te imaginas…"
                 rows={3}
-                className="mt-2.5 w-full resize-none bg-transparent font-serif text-[16px] leading-snug outline-none placeholder:text-stone-400"
+                className="mt-3 w-full resize-none bg-transparent font-serif text-[16px] leading-snug outline-none placeholder:text-stone-400"
               />
-
-              {/* Series chips */}
-              <div className="mt-1">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-stone-400 mb-1.5">
-                  Serie (opcional)
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {SERIES_OPTIONS.map((opt) => {
-                    const active = series === opt.id
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setSeries(active ? "" : opt.id)}
-                        className={`rounded-full px-2.5 py-1 font-mono text-[10px] transition-all ${
-                          active
-                            ? "bg-[#1E1810] text-white font-bold"
-                            : "bg-stone-100 text-[#575250] hover:bg-stone-200"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
 
               {/* Intent toggle */}
               <div className="mt-3 grid grid-cols-2 gap-1.5">
