@@ -167,17 +167,38 @@ async function notifyTelegram(idea: ArtIdea): Promise<void> {
     idea.series ? `🏷️ Serie: ${idea.series}` : null,
     idea.contact ? `📩 Contacto: ${idea.contact}` : null,
     idea.text ? `💬 "${idea.text}"` : null,
-    idea.imageUrl ? '🖼️ Con imagen adjunta' : null,
     '',
-    '🔗 https://amart.andresmorales.com/ideas',
+    '🔗 https://amart.andresmorales.com.co/ideas',
   ].filter((l) => l !== null);
+
+  const caption = lines.join('\n');
+
+  if (idea.imageUrl) {
+    const imgPath = join(IMG_DIR, `${idea.id}.webp`);
+    if (existsSync(imgPath)) {
+      try {
+        const buf = readFileSync(imgPath);
+        const fd = new FormData();
+        fd.append('chat_id', chatId);
+        fd.append('caption', caption.slice(0, 1024));
+        fd.append('photo', new Blob([buf], { type: 'image/webp' }), `${idea.id}.webp`);
+        const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+          method: 'POST',
+          body: fd,
+        });
+        if (res.ok) return;
+      } catch (err) {
+        console.warn('[art-ideas] Telegram sendPhoto failed, falling back to sendMessage:', err);
+      }
+    }
+  }
 
   await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: lines.join('\n'),
+      text: idea.imageUrl ? `${caption}\n🖼️ https://amart.andresmorales.com.co${idea.imageUrl}` : caption,
       disable_web_page_preview: true,
     }),
   });

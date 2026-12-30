@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Heart,
   BookOpen,
+  Lightbulb,
 } from 'lucide-react';
 
 interface AmArtShellProps {
@@ -91,6 +92,16 @@ export function AmArtShell({
                   Bocetos
                 </span>
               </div>
+              <Link
+                href="/ideas"
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-[#D6CEC6] hover:bg-[#26221E] hover:text-white transition-colors border border-transparent hover:border-[#EDE8E3]/10"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Lightbulb className="w-4 h-4 text-[#E08738]" />
+                  <span>Ideas & Privadas</span>
+                </div>
+                <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+              </Link>
             </nav>
           </div>
 
